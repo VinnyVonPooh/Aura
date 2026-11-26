@@ -9,6 +9,7 @@
 #include "Aura/AbilitySystem/AuraAttributeSet.h"
 #include "Aura/AbilitySystem/Data/CharacterClassInfo.h"
 #include "Aura/Interaction/CombatInterface.h"
+#include "Kismet/GameplayStatics.h"
 
 struct AuraDamageStatics
 {
@@ -62,7 +63,7 @@ UExecCalc_Damage::UExecCalc_Damage()
 }
 
 void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecutionParameters& ExecutionParams,
-                                              FGameplayEffectCustomExecutionOutput& OutExecutionOutput) const
+											  FGameplayEffectCustomExecutionOutput& OutExecutionOutput) const
 {
 	TMap<FGameplayTag, FGameplayEffectAttributeCaptureDefinition> TagsToCaptureDefs;
 
@@ -78,13 +79,12 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	TagsToCaptureDefs.Add(GameplayTags.Attributes_Resistance_Lightning, DamageStatics().LightningResistanceDef);
 	TagsToCaptureDefs.Add(GameplayTags.Attributes_Resistance_Arcane, DamageStatics().ArcaneResistanceDef);
 	TagsToCaptureDefs.Add(GameplayTags.Attributes_Resistance_Physical, DamageStatics().PhysicalResistanceDef);
-	
 
 	const auto* SourceASC = ExecutionParams.GetSourceAbilitySystemComponent();
 	const auto* TargetASC = ExecutionParams.GetTargetAbilitySystemComponent();
 
-	const AActor* SourceAvatar = SourceASC ? SourceASC->GetAvatarActor() : nullptr;
-	const AActor* TargetAvatar = TargetASC ? TargetASC->GetAvatarActor() : nullptr;
+	AActor* SourceAvatar = SourceASC ? SourceASC->GetAvatarActor() : nullptr;
+	AActor* TargetAvatar = TargetASC ? TargetASC->GetAvatarActor() : nullptr;
 
 	int32 SourcePlayerLevel = 1;
 	if (SourceAvatar->Implements<UCombatInterface>()) {
@@ -97,6 +97,7 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	}
 
 	const auto& Spec = ExecutionParams.GetOwningSpec();
+	FGameplayEffectContextHandle EffectContextHandle = Spec.GetContext();
 
 	const FGameplayTagContainer* SourceTags = Spec.CapturedSourceTags.GetAggregatedTags();
 	const FGameplayTagContainer* TargetTags = Spec.CapturedTargetTags.GetAggregatedTags();
@@ -109,7 +110,7 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 
 	DetermineDebuff(ExecutionParams, Spec, EvaluationParameters, TagsToCaptureDefs);
 
-	// ----------- Получение значения дамага из функционала Set by Caller ------------
+	// ----------- Получение и расчёт значения дамага из функционала Set by Caller ------------
 	float Damage = 0;
 	// Объединение дамагов разного типа (огонь и др)
 	// Применение сопротивлений к дамагу
@@ -121,12 +122,32 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 
 		check(TagsToCaptureDefs.Contains(ResistanceTag));
 		const auto CaptureDef = TagsToCaptureDefs[ResistanceTag];
-		
+
 		float Resistance = 0.f;
 		ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(CaptureDef, EvaluationParameters, Resistance);
 		Resistance = FMath::Clamp(Resistance, 0.f, 100.f);
-		
+
 		DamageTypeValue *= (100.f - Resistance) / 100.f;
+
+		if (UAuraAbilitySystemLibrary::IsRadialDamage(EffectContextHandle)) {
+
+			if (auto* CombatInterface = Cast<ICombatInterface>(TargetAvatar)) {
+				CombatInterface->GetOnDamageDelegate().AddLambda([&](float DamageAmount) { DamageTypeValue = DamageAmount; });
+			}
+
+			UGameplayStatics::ApplyRadialDamageWithFalloff(TargetAvatar,															   //
+														   DamageTypeValue,															   //
+														   0.f,																		   //
+														   UAuraAbilitySystemLibrary::GetRadialDamageOrigin(EffectContextHandle),	   //
+														   UAuraAbilitySystemLibrary::GetRadialDamageInnerRadius(EffectContextHandle), //
+														   UAuraAbilitySystemLibrary::GetRadialDamageOuterRadius(EffectContextHandle), //
+														   1.f,																		   //
+														   UDamageType::StaticClass(),												   //
+														   TArray<AActor*>(),														   //
+														   SourceAvatar,															   //
+														   nullptr);
+		}
+
 		Damage += DamageTypeValue;
 	}
 
@@ -192,14 +213,12 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 
 	// ----------- Установка в контекст значений bBlocked и bCriticalHit ---------------------------
 
-	FGameplayEffectContextHandle EffectContextHandle = Spec.GetContext();
 	UAuraAbilitySystemLibrary::SetIsBlockedHit(EffectContextHandle, bBlocked);
 	UAuraAbilitySystemLibrary::SetIsCriticalHit(EffectContextHandle, bCriticalHit);
 
 	const FGameplayModifierEvaluatedData EvaluatedData(UAuraAttributeSet::GetIncomingDamageAttribute(), EGameplayModOp::Additive, Damage);
 	OutExecutionOutput.AddOutputModifier(EvaluatedData);
 }
-
 
 void UExecCalc_Damage::DetermineDebuff(const FGameplayEffectCustomExecutionParameters& ExecutionParams, const FGameplayEffectSpec& Spec,
 									   const FAggregatorEvaluateParameters& EvaluationParameters,
