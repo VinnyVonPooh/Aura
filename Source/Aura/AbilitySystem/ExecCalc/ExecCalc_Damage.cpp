@@ -119,6 +119,9 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 		const FGameplayTag ResistanceTag = DamageTagPair.Value;
 
 		float DamageTypeValue = Spec.GetSetByCallerMagnitude(DamageTypeTag, false);
+		if (FMath::IsNearlyZero(DamageTypeValue)) {
+			continue;
+		}
 
 		check(TagsToCaptureDefs.Contains(ResistanceTag));
 		const auto CaptureDef = TagsToCaptureDefs[ResistanceTag];
@@ -129,6 +132,7 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 
 		DamageTypeValue *= (100.f - Resistance) / 100.f;
 
+		// Дамаг по области - подписываемся на сигнал о полученном ущербе и наносим удар
 		if (UAuraAbilitySystemLibrary::IsRadialDamage(EffectContextHandle)) {
 
 			if (auto* CombatInterface = Cast<ICombatInterface>(TargetAvatar)) {

@@ -62,7 +62,7 @@ public:
 
 	virtual FOnDeath& GetOnDeathDelegate() = 0;
 
-	virtual FOnDamageSignature& GetOnDamageDelegate() const = 0;
+	virtual FOnDamageSignature& GetOnDamageDelegate() = 0;
 
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	bool IsDead() const;
