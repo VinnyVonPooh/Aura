@@ -46,6 +46,12 @@ FString UAuraFireBlast::GetNextLevelDescription(int32 Level) const
 						   Level, ManaCost, Cooldown, GetNumFireBalls(Level), ScaledDamage);
 }
 
+TArray<AAuraFireBall*> UAuraFireBlast::SpawnFireBalls()
+{
+	TArray<AAuraFireBall*> out;
+	return out;
+}
+
 int32 UAuraFireBlast::GetNumFireBalls(int32 Level) const
 {
 	return MaxNumFireBalls;
