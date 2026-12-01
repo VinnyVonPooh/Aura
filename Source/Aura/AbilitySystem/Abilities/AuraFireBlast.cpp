@@ -2,6 +2,9 @@
 
 #include "AuraFireBlast.h"
 
+#include "Aura/AbilitySystem/AuraAbilitySystemLibrary.h"
+#include "Aura/Actor/AuraFireBall.h"
+
 FString UAuraFireBlast::GetDescription(int32 Level) const
 {
 	const int ScaledDamage = Damage.GetValueAtLevel(Level);
@@ -48,8 +51,29 @@ FString UAuraFireBlast::GetNextLevelDescription(int32 Level) const
 
 TArray<AAuraFireBall*> UAuraFireBlast::SpawnFireBalls()
 {
-	TArray<AAuraFireBall*> out;
-	return out;
+	TArray<AAuraFireBall*> FireBalls;
+
+	const FVector Forward = GetAvatarActorFromActorInfo()->GetActorForwardVector();
+	const FVector Location = GetAvatarActorFromActorInfo()->GetActorLocation();
+
+	TArray<FRotator> Rotators =
+		UAuraAbilitySystemLibrary::EvenlySpacedRotators(Forward, FVector::UpVector, 360.f, GetNumFireBalls(GetAbilityLevel()));
+
+	for (const auto& Rotator : Rotators) {
+		FTransform SpawnTransform;
+		SpawnTransform.SetLocation(Location);
+		SpawnTransform.SetRotation(Rotator.Quaternion());
+		AAuraFireBall* FireBall = GetWorld()->SpawnActorDeferred<AAuraFireBall>(FireBallClass,								   //
+																				SpawnTransform,								   //
+																				GetOwningActorFromActorInfo(),				   //
+																				CurrentActorInfo->PlayerController->GetPawn(), //
+																				ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+
+		FireBall->DamageEffectParams = MakeDamageEffectParamsFromClassDefaults();
+		FireBalls.Add(FireBall);
+		FireBall->FinishSpawning(SpawnTransform);
+	}
+	return FireBalls;
 }
 
 int32 UAuraFireBlast::GetNumFireBalls(int32 Level) const
