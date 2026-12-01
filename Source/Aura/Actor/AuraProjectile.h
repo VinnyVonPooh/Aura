@@ -39,9 +39,12 @@ protected:
 	virtual void OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp,
 								 int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
-private:
+	bool IsValidOverlap(const AActor* OtherActor) const;
+
+protected:
 	bool bHit = false;
 
+private:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<USphereComponent> Sphere;
 
