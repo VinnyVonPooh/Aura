@@ -173,8 +173,13 @@ void FAuraGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Cooldown_Lightning_Electrocute =
 		UGameplayTagsManager::Get().AddNativeGameplayTag(FName("Cooldown.Lightning.Electrocute"), FString("Electrocute Ability Cooldown"));
 
-		GameplayTags.Cooldown_Arcane_ArcaneShards =
+	GameplayTags.Cooldown_Arcane_ArcaneShards =
 		UGameplayTagsManager::Get().AddNativeGameplayTag(FName("Cooldown.Arcane.ArcaneShards"), FString("ArcaneShards Ability Cooldown"));
+
+	// ------------------ GameplayCue -------------
+
+	GameplayTags.GameplayCue_FireBlast =
+		UGameplayTagsManager::Get().AddNativeGameplayTag(FName("GameplayCue.FireBlast"), FString("GameplayCue Tag for FireBlast"));
 
 	// ------------------ Combat Socket -------------
 

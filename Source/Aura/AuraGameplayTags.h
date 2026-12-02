@@ -106,6 +106,10 @@ public:
 	FGameplayTag Cooldown_Lightning_Electrocute;
 	FGameplayTag Cooldown_Arcane_ArcaneShards;
 
+	// ------------------ GameplayCue -------------
+
+	FGameplayTag GameplayCue_FireBlast;
+
 	// ------------------ Combat Socket -------------
 
 	FGameplayTag CombatSocket_Weapon;
