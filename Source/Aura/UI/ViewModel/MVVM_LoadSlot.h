@@ -16,6 +16,22 @@ class AURA_API UMVVM_LoadSlot : public UMVVMViewModelBase
 public:
 	void InitializeSlots();
 
+	void SetLoadSlotName(FString InLoadSlotName);
+	FString GetLoadSlotName() const { return LoadSlotName; }
+
+	void SetSlotIndex(int32 InSlotIndex);
+	int32 GetSlotIndex() const { return SlotIndex; }
+
 	UPROPERTY(BlueprintAssignable)
 	FSetWidgetSwitcherIndex SetWidgetSwitcherIndex;
+
+	UPROPERTY()
+	FString PlayerName;
+
+private:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, FieldNotify, Setter, Getter, meta = (AllowPrivateAccess = "true"))
+	FString LoadSlotName;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, FieldNotify, Setter, Getter, meta = (AllowPrivateAccess = "true"))
+	int32 SlotIndex;
 };
