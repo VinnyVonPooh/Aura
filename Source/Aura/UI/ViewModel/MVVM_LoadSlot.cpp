@@ -17,3 +17,8 @@ void UMVVM_LoadSlot::SetSlotIndex(int32 InSlotIndex)
 {
 	UE_MVVM_SET_PROPERTY_VALUE(SlotIndex, InSlotIndex);
 }
+
+void UMVVM_LoadSlot::SetPlayerName(FString InPlayerName)
+{
+	UE_MVVM_SET_PROPERTY_VALUE(PlayerName, InPlayerName);
+}
