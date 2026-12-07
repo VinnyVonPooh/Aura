@@ -41,20 +41,19 @@ void UMVVM_LoadScreen::NewGameButtonPressed(int32 Slot)
 
 void UMVVM_LoadScreen::SelectSlotButtonPressed(int32 Slot)
 {
+	SlotSelected.Broadcast();
 	for (const auto LoadSlot : LoadSlots) {
 		LoadSlot.Value->EnableSelectSlotButton.Broadcast(LoadSlot.Key != Slot);
 	}
-	
 }
 
 void UMVVM_LoadScreen::LoadData()
 {
 	const auto* AuraGameMode = Cast<AAuraGameModeBase>(UGameplayStatics::GetGameMode(this));
 
-	for (const auto LoadSlot : LoadSlots)
-	{
+	for (const auto LoadSlot : LoadSlots) {
 		const auto* SaveObject = AuraGameMode->GetSaveSlotData(LoadSlot.Value->GetLoadSlotName(), LoadSlot.Key);
-		
+
 		const FString PlayerName = SaveObject->PlayerName;
 		LoadSlot.Value->SetPlayerName(PlayerName);
 
