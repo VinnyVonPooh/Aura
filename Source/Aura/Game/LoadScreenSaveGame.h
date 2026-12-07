@@ -6,6 +6,14 @@
 #include "GameFramework/SaveGame.h"
 #include "LoadScreenSaveGame.generated.h"
 
+UENUM(BlueprintType)
+enum class ESaveSlotStatus : uint8
+{
+	Vacant,
+	EnterName,
+	Taken
+};
+
 
 UCLASS()
 class AURA_API ULoadScreenSaveGame : public USaveGame
@@ -20,4 +28,7 @@ public:
 
 	UPROPERTY()
 	FString PlayerName = FString("Default Name");
+
+	UPROPERTY()
+	ESaveSlotStatus SaveSlotStatus = ESaveSlotStatus::Vacant;
 };

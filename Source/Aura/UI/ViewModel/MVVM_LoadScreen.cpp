@@ -4,6 +4,7 @@
 
 #include "MVVM_LoadSlot.h"
 #include "Aura/Game/AuraGameModeBase.h"
+#include "Aura/Game/LoadScreenSaveGame.h"
 #include "Kismet/GameplayStatics.h"
 
 void UMVVM_LoadScreen::InitializeLoadSlots()
@@ -28,6 +29,7 @@ void UMVVM_LoadScreen::NewSlotButtonPressed(int32 Slot, const FString& EnteredNa
 {
 	const auto* AuraGameMode = Cast<AAuraGameModeBase>(UGameplayStatics::GetGameMode(this));
 	LoadSlots[Slot]->SetPlayerName(EnteredName);
+	LoadSlots[Slot]->SlotStatus = ESaveSlotStatus::Taken;
 	AuraGameMode->SaveSlotData(LoadSlots[Slot], Slot);
 	LoadSlots[Slot]->InitializeSlots();
 }
@@ -38,3 +40,21 @@ void UMVVM_LoadScreen::NewGameButtonPressed(int32 Slot)
 }
 
 void UMVVM_LoadScreen::SelectSlotButtonPressed(int32 Slot) {}
+
+void UMVVM_LoadScreen::LoadData()
+{
+	const auto* AuraGameMode = Cast<AAuraGameModeBase>(UGameplayStatics::GetGameMode(this));
+
+	for (const auto LoadSlot : LoadSlots)
+	{
+		const auto* SaveObject = AuraGameMode->GetSaveSlotData(LoadSlot.Value->GetLoadSlotName(), LoadSlot.Key);
+		
+		const FString PlayerName = SaveObject->PlayerName;
+		LoadSlot.Value->SetPlayerName(PlayerName);
+
+		const auto SaveSlotStatus = SaveObject->SaveSlotStatus;
+		LoadSlot.Value->SlotStatus = SaveSlotStatus;
+
+		LoadSlot.Value->InitializeSlots();
+	}
+}

@@ -5,7 +5,8 @@
 
 void UMVVM_LoadSlot::InitializeSlots()
 {
-	SetWidgetSwitcherIndex.Broadcast(1);
+	const int32 Index = static_cast<int32>(SlotStatus);
+	SetWidgetSwitcherIndex.Broadcast(Index);
 }
 
 void UMVVM_LoadSlot::SetLoadSlotName(FString InLoadSlotName)

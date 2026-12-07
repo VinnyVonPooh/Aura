@@ -6,6 +6,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "AuraGameModeBase.generated.h"
 
+class ULoadScreenSaveGame;
 class USaveGame;
 class UMVVM_LoadSlot;
 class UAbilityInfo;
@@ -18,6 +19,8 @@ class AURA_API AAuraGameModeBase : public AGameModeBase
 
 public:
 	void SaveSlotData(const UMVVM_LoadSlot* LoadSlot, int32 SlotIndex) const;
+
+	ULoadScreenSaveGame* GetSaveSlotData(const FString& SLotName, int32 SlotIndex) const;
 
 	// таблица с информацией о аттрибутах врагов в зависимости от класса
 	UPROPERTY(EditDefaultsOnly, Category = "Character Class Defaults") 
