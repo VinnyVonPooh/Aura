@@ -39,7 +39,13 @@ void UMVVM_LoadScreen::NewGameButtonPressed(int32 Slot)
 	LoadSlots[Slot]->SetWidgetSwitcherIndex.Broadcast(1);
 }
 
-void UMVVM_LoadScreen::SelectSlotButtonPressed(int32 Slot) {}
+void UMVVM_LoadScreen::SelectSlotButtonPressed(int32 Slot)
+{
+	for (const auto LoadSlot : LoadSlots) {
+		LoadSlot.Value->EnableSelectSlotButton.Broadcast(LoadSlot.Key != Slot);
+	}
+	
+}
 
 void UMVVM_LoadScreen::LoadData()
 {
