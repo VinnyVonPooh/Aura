@@ -23,6 +23,8 @@ public:
 
 	static void DeleteSlot(const FString& SLotName, int32 SlotIndex);
 
+	void TravelToMap(const UMVVM_LoadSlot* Slot) const;
+
 	// таблица с информацией о аттрибутах врагов в зависимости от класса
 	UPROPERTY(EditDefaultsOnly, Category = "Character Class Defaults")
 	TObjectPtr<UCharacterClassInfo> CharacterClassInfo;

@@ -37,6 +37,17 @@ void AAuraGameModeBase::DeleteSlot(const FString& SLotName, int32 SlotIndex)
 	}
 }
 
+void AAuraGameModeBase::TravelToMap(const UMVVM_LoadSlot* Slot) const
+{
+	if (!IsValid(Slot)) {
+		return;
+	}
+
+	if (const auto* Map = Maps.Find(Slot->GetMapName())) {
+		UGameplayStatics::OpenLevelBySoftObjectPtr(this, *Map);
+	}
+}
+
 void AAuraGameModeBase::BeginPlay()
 {
 	Super::BeginPlay();
