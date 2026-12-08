@@ -73,11 +73,9 @@ void UMVVM_LoadScreen::LoadData()
 	for (const auto LoadSlot : LoadSlots) {
 		const auto* SaveObject = AuraGameMode->GetSaveSlotData(LoadSlot.Value->GetLoadSlotName(), LoadSlot.Key);
 
-		const FString PlayerName = SaveObject->PlayerName;
-		LoadSlot.Value->SetPlayerName(PlayerName);
-
-		const auto SaveSlotStatus = SaveObject->SaveSlotStatus;
-		LoadSlot.Value->SlotStatus = SaveSlotStatus;
+		LoadSlot.Value->SetPlayerName(SaveObject->PlayerName);
+		LoadSlot.Value->SetMapName(SaveObject->MapName);
+		LoadSlot.Value->SlotStatus = SaveObject->SaveSlotStatus;
 
 		LoadSlot.Value->InitializeSlot();
 	}
