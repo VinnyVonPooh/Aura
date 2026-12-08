@@ -35,3 +35,10 @@ void AAuraGameModeBase::DeleteSlot(const FString& SLotName, int32 SlotIndex)
 		UGameplayStatics::DeleteGameInSlot(SLotName, SlotIndex);
 	}
 }
+
+void AAuraGameModeBase::BeginPlay()
+{
+	Super::BeginPlay();
+
+	Maps.Add(DefaultMapName, DefaultMap);
+}
