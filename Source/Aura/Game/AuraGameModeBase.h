@@ -19,14 +19,15 @@ class AURA_API AAuraGameModeBase : public AGameModeBase
 
 public:
 	void SaveSlotData(const UMVVM_LoadSlot* LoadSlot, int32 SlotIndex) const;
-
 	ULoadScreenSaveGame* GetSaveSlotData(const FString& SLotName, int32 SlotIndex) const;
 
+	static void DeleteSlot(const FString& SLotName, int32 SlotIndex);
+
 	// таблица с информацией о аттрибутах врагов в зависимости от класса
-	UPROPERTY(EditDefaultsOnly, Category = "Character Class Defaults") 
+	UPROPERTY(EditDefaultsOnly, Category = "Character Class Defaults")
 	TObjectPtr<UCharacterClassInfo> CharacterClassInfo;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Ability Info") 
+	UPROPERTY(EditDefaultsOnly, Category = "Ability Info")
 	TObjectPtr<UAbilityInfo> AbilityInfo;
 
 	UPROPERTY(EditDefaultsOnly)

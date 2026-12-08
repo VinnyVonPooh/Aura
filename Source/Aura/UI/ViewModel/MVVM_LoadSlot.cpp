@@ -3,7 +3,7 @@
 
 #include "MVVM_LoadSlot.h"
 
-void UMVVM_LoadSlot::InitializeSlots()
+void UMVVM_LoadSlot::InitializeSlot()
 {
 	const int32 Index = static_cast<int32>(SlotStatus);
 	SetWidgetSwitcherIndex.Broadcast(Index);
