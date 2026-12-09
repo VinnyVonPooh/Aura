@@ -6,6 +6,7 @@
 #include "NiagaraComponent.h"
 #include "Aura/AuraGameplayTags.h"
 #include "Aura/AbilitySystem/AuraAbilitySystemComponent.h"
+#include "Aura/AbilitySystem/AuraAttributeSet.h"
 #include "Aura/AbilitySystem/Data/LevelUpInfo.h"
 #include "Aura/AbilitySystem/Debuff/DebuffNiagaraComponent.h"
 #include "Aura/Game/AuraGameInstance.h"
@@ -192,6 +193,18 @@ void AAuraCharacter::SaveProgress_Implementation(const FName& CheckpointTag)
 		return;
 	}
 	SaveData->PlayerStartTag = CheckpointTag;
+
+	if (const auto* AuraPlayerState = GetPlayerState<AAuraPlayerState>()) {
+		SaveData->PlayerLevel = AuraPlayerState->GetPlayerLevel();
+		SaveData->XP = AuraPlayerState->GetXP();
+		SaveData->SpellPoints = AuraPlayerState->GetSpellPoints();
+		SaveData->AttributePoints = AuraPlayerState->GetAttributePoints();
+	}
+
+	SaveData->Strength = UAuraAttributeSet::GetStrengthAttribute().GetNumericValue(GetAttributeSet());
+	SaveData->Intelligence = UAuraAttributeSet::GetIntelligenceAttribute().GetNumericValue(GetAttributeSet());
+	SaveData->Resilience = UAuraAttributeSet::GetResilienceAttribute().GetNumericValue(GetAttributeSet());
+	SaveData->Vigor = UAuraAttributeSet::GetVigorAttribute().GetNumericValue(GetAttributeSet());
 
 	AuraGameMode->SaveInGameSaveData(SaveData);
 }

@@ -26,14 +26,40 @@ public:
 	int32 SlotIndex = 0;
 
 	UPROPERTY()
-	FString PlayerName = FString("Default Name");
+	ESaveSlotStatus SaveSlotStatus = ESaveSlotStatus::Vacant;
 
 	UPROPERTY()
-	ESaveSlotStatus SaveSlotStatus = ESaveSlotStatus::Vacant;
+	FString PlayerName = FString("Default Name");
 
 	UPROPERTY()
 	FString MapName = FString("Default Map Name");
 
 	UPROPERTY()
 	FName PlayerStartTag;
+
+	// ----- Player -----
+
+	UPROPERTY()
+	int32 PlayerLevel = 0;
+
+	UPROPERTY()
+	int32 XP = 0;
+
+	UPROPERTY()
+	int32 SpellPoints = 0;
+
+	UPROPERTY()
+	int32 AttributePoints = 0;
+
+	UPROPERTY()
+	float Strength = 0;
+
+	UPROPERTY()
+	float Intelligence = 0;
+
+	UPROPERTY()
+	float Resilience = 0;
+
+	UPROPERTY()
+	float Vigor = 0;
 };
