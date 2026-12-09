@@ -18,6 +18,8 @@ class AURA_API AAuraGameModeBase : public AGameModeBase
 	GENERATED_BODY()
 
 public:
+	virtual AActor* ChoosePlayerStart_Implementation(AController* Player) override;
+
 	void SaveSlotData(const UMVVM_LoadSlot* LoadSlot, int32 SlotIndex) const;
 	ULoadScreenSaveGame* GetSaveSlotData(const FString& SLotName, int32 SlotIndex) const;
 

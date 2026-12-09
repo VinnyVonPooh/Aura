@@ -4,7 +4,27 @@
 
 #include "LoadScreenSaveGame.h"
 #include "Aura/UI/ViewModel/MVVM_LoadSlot.h"
+#include "GameFramework/PlayerStart.h"
 #include "Kismet/GameplayStatics.h"
+
+AActor* AAuraGameModeBase::ChoosePlayerStart_Implementation(AController* Player)
+{
+	TArray<AActor*> Actors;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), APlayerStart::StaticClass(), Actors);
+	if (Actors.Num() > 0) {
+		AActor* SelectedActor = Actors[0];
+		for (auto* Actor : Actors) {
+			if (auto* PlayerStart = Cast<APlayerStart>(Actor)) {
+				if (PlayerStart->PlayerStartTag == FName("TheTag")) {
+					SelectedActor = PlayerStart;
+					break;
+				}
+			}
+		}
+		return SelectedActor;
+	}
+	return nullptr;
+}
 
 void AAuraGameModeBase::SaveSlotData(const UMVVM_LoadSlot* LoadSlot, int32 SlotIndex) const
 {
