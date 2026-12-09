@@ -3,6 +3,7 @@
 #include "MVVM_LoadScreen.h"
 
 #include "MVVM_LoadSlot.h"
+#include "Aura/Game/AuraGameInstance.h"
 #include "Aura/Game/AuraGameModeBase.h"
 #include "Aura/Game/LoadScreenSaveGame.h"
 #include "Kismet/GameplayStatics.h"
@@ -39,6 +40,11 @@ void UMVVM_LoadScreen::NewSlotButtonPressed(int32 Slot, const FString& EnteredNa
 
 	AuraGameMode->SaveSlotData(LoadSlots[Slot], Slot);
 	LoadSlots[Slot]->InitializeSlot();
+
+	auto* AuraGameInstance = Cast<UAuraGameInstance>(AuraGameMode->GetGameInstance());
+	AuraGameInstance->LoadSlotName = LoadSlots[Slot]->GetLoadSlotName();
+	AuraGameInstance->LoadSlotIndex = LoadSlots[Slot]->GetSlotIndex();
+	AuraGameInstance->PlayerStartTag = AuraGameMode->DefaultPlayerStartTag;
 }
 
 void UMVVM_LoadScreen::NewGameButtonPressed(int32 Slot)

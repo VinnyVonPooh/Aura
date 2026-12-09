@@ -2,6 +2,7 @@
 
 #include "AuraGameModeBase.h"
 
+#include "AuraGameInstance.h"
 #include "LoadScreenSaveGame.h"
 #include "Aura/UI/ViewModel/MVVM_LoadSlot.h"
 #include "GameFramework/PlayerStart.h"
@@ -9,13 +10,15 @@
 
 AActor* AAuraGameModeBase::ChoosePlayerStart_Implementation(AController* Player)
 {
+	auto* AuraGameInstance = Cast<UAuraGameInstance>(GetGameInstance());
+
 	TArray<AActor*> Actors;
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), APlayerStart::StaticClass(), Actors);
 	if (Actors.Num() > 0) {
 		AActor* SelectedActor = Actors[0];
 		for (auto* Actor : Actors) {
 			if (auto* PlayerStart = Cast<APlayerStart>(Actor)) {
-				if (PlayerStart->PlayerStartTag == FName("TheTag")) {
+				if (PlayerStart->PlayerStartTag == AuraGameInstance->PlayerStartTag) {
 					SelectedActor = PlayerStart;
 					break;
 				}
