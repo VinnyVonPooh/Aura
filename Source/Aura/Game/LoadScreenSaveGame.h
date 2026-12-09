@@ -14,7 +14,6 @@ enum class ESaveSlotStatus : uint8
 	Taken
 };
 
-
 UCLASS()
 class AURA_API ULoadScreenSaveGame : public USaveGame
 {
@@ -34,4 +33,7 @@ public:
 
 	UPROPERTY()
 	FString MapName = FString("Default Map Name");
+
+	UPROPERTY()
+	FName PlayerStartTag;
 };
