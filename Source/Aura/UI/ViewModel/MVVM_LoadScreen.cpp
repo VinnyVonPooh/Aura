@@ -77,6 +77,8 @@ void UMVVM_LoadScreen::PlayButtonPressed()
 {
 	const auto* AuraGameMode = Cast<AAuraGameModeBase>(UGameplayStatics::GetGameMode(this));
 	auto* AuraGameInstance = Cast<UAuraGameInstance>(AuraGameMode->GetGameInstance());
+	AuraGameInstance->LoadSlotName = SelectedSlot->GetLoadSlotName();
+	AuraGameInstance->LoadSlotIndex = SelectedSlot->GetSlotIndex();
 	AuraGameInstance->PlayerStartTag = SelectedSlot->PlayerStartTag;
 
 	if (IsValid(SelectedSlot)) {

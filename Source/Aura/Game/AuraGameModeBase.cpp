@@ -54,6 +54,26 @@ ULoadScreenSaveGame* AAuraGameModeBase::GetSaveSlotData(const FString& SLotName,
 	return Cast<ULoadScreenSaveGame>(SaveGameObject);
 }
 
+ULoadScreenSaveGame* AAuraGameModeBase::RetrieveInGameSaveData() const
+{
+	const auto* AuraGameInstance = Cast<UAuraGameInstance>(GetGameInstance());
+
+	const FString InGameLoadSlotName = AuraGameInstance->LoadSlotName;
+	const int32 InGameLoadSlotIndex = AuraGameInstance->LoadSlotIndex;
+	return GetSaveSlotData(InGameLoadSlotName, InGameLoadSlotIndex);
+}
+
+void AAuraGameModeBase::SaveInGameSaveData(ULoadScreenSaveGame* SaveObject) const
+{
+	auto* AuraGameInstance = Cast<UAuraGameInstance>(GetGameInstance());
+	AuraGameInstance->PlayerStartTag = SaveObject->PlayerStartTag;
+
+	const FString InGameLoadSlotName = AuraGameInstance->LoadSlotName;
+	const int32 InGameLoadSlotIndex = AuraGameInstance->LoadSlotIndex;
+
+	UGameplayStatics::SaveGameToSlot(SaveObject, InGameLoadSlotName, InGameLoadSlotIndex);
+}
+
 void AAuraGameModeBase::DeleteSlot(const FString& SLotName, int32 SlotIndex)
 {
 	if (UGameplayStatics::DoesSaveGameExist(SLotName, SlotIndex)) {

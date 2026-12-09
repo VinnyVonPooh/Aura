@@ -8,12 +8,16 @@
 #include "Aura/AbilitySystem/AuraAbilitySystemComponent.h"
 #include "Aura/AbilitySystem/Data/LevelUpInfo.h"
 #include "Aura/AbilitySystem/Debuff/DebuffNiagaraComponent.h"
+#include "Aura/Game/AuraGameInstance.h"
+#include "Aura/Game/AuraGameModeBase.h"
+#include "Aura/Game/LoadScreenSaveGame.h"
 #include "Aura/Player/AuraPlayerController.h"
 #include "Aura/Player/AuraPlayerState.h"
 #include "Aura/UI/HUD/AuraHUD.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "Kismet/GameplayStatics.h"
 
 AAuraCharacter::AAuraCharacter()
 {
@@ -178,6 +182,18 @@ void AAuraCharacter::HideMagicCircle_Implementation()
 		AuraPlayerController->HideMagicCircle();
 		AuraPlayerController->bShowMouseCursor = true;
 	}
+}
+
+void AAuraCharacter::SaveProgress_Implementation(const FName& CheckpointTag)
+{
+	const auto* AuraGameMode = Cast<AAuraGameModeBase>(UGameplayStatics::GetGameMode(this));
+	auto* SaveData = AuraGameMode->RetrieveInGameSaveData();
+	if (!SaveData) {
+		return;
+	}
+	SaveData->PlayerStartTag = CheckpointTag;
+
+	AuraGameMode->SaveInGameSaveData(SaveData);
 }
 
 void AAuraCharacter::InitAbilityActorInfo()

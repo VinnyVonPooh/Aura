@@ -22,6 +22,8 @@ public:
 
 	void SaveSlotData(const UMVVM_LoadSlot* LoadSlot, int32 SlotIndex) const;
 	ULoadScreenSaveGame* GetSaveSlotData(const FString& SLotName, int32 SlotIndex) const;
+	ULoadScreenSaveGame* RetrieveInGameSaveData() const;
+	void SaveInGameSaveData(ULoadScreenSaveGame* SaveObject) const;
 
 	static void DeleteSlot(const FString& SLotName, int32 SlotIndex);
 
