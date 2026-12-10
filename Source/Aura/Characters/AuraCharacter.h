@@ -46,6 +46,8 @@ public:
 
 protected:
 	virtual void InitAbilityActorInfo() override;
+	void LoadProgress();
+
 	virtual void OnRep_Burned() override;
 	virtual void OnRep_Stunned() override;
 

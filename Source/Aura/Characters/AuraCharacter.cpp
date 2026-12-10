@@ -59,6 +59,7 @@ void AAuraCharacter::PossessedBy(AController* NewController)
 
 	// Инициализация актора, владеющего системой абилок для сервера
 	InitAbilityActorInfo();
+	LoadProgress();
 
 	AddCharacterAbilities();
 }
@@ -197,14 +198,15 @@ void AAuraCharacter::SaveProgress_Implementation(const FName& CheckpointTag)
 	if (const auto* AuraPlayerState = GetPlayerState<AAuraPlayerState>()) {
 		SaveData->PlayerLevel = AuraPlayerState->GetPlayerLevel();
 		SaveData->XP = AuraPlayerState->GetXP();
-		SaveData->SpellPoints = AuraPlayerState->GetSpellPoints();
 		SaveData->AttributePoints = AuraPlayerState->GetAttributePoints();
+		SaveData->SpellPoints = AuraPlayerState->GetSpellPoints();
 	}
 
 	SaveData->Strength = UAuraAttributeSet::GetStrengthAttribute().GetNumericValue(GetAttributeSet());
 	SaveData->Intelligence = UAuraAttributeSet::GetIntelligenceAttribute().GetNumericValue(GetAttributeSet());
 	SaveData->Resilience = UAuraAttributeSet::GetResilienceAttribute().GetNumericValue(GetAttributeSet());
 	SaveData->Vigor = UAuraAttributeSet::GetVigorAttribute().GetNumericValue(GetAttributeSet());
+	SaveData->bFirsTimeLoadIn = false;
 
 	AuraGameMode->SaveInGameSaveData(SaveData);
 }
@@ -232,9 +234,27 @@ void AAuraCharacter::InitAbilityActorInfo()
 			AuraHUD->InitOverlay(AuraPlayerController, AuraPlayerState, AbilitySystemComponent, AttributeSet);
 		}
 	}
+}
 
-	// Инициализация аттрибутов (сила, интеллект..) через эффект
-	InitializeDefaultAttributes();
+void AAuraCharacter::LoadProgress()
+{
+	const auto* AuraGameMode = Cast<AAuraGameModeBase>(UGameplayStatics::GetGameMode(this));
+	auto* SaveData = AuraGameMode->RetrieveInGameSaveData();
+	if (!SaveData) {
+		return;
+	}
+
+	if (auto* AuraPlayerState = GetPlayerState<AAuraPlayerState>()) {
+		AuraPlayerState->SetPlayerLevel(SaveData->PlayerLevel);
+		AuraPlayerState->SetXP(SaveData->XP);
+		AuraPlayerState->SetAttributePoints(SaveData->AttributePoints);
+		AuraPlayerState->SetSpellPoints(SaveData->SpellPoints);
+	}
+
+	if (SaveData->bFirsTimeLoadIn) {
+		// Инициализация аттрибутов (сила, интеллект..) через эффект
+		// InitializeDefaultAttributes();
+	}
 }
 
 void AAuraCharacter::OnRep_Burned()

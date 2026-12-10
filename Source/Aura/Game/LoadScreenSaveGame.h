@@ -37,6 +37,9 @@ public:
 	UPROPERTY()
 	FName PlayerStartTag;
 
+	UPROPERTY()
+	bool bFirsTimeLoadIn = true;
+
 	// ----- Player -----
 
 	UPROPERTY()

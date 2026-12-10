@@ -26,7 +26,7 @@ public:
 
 	int32 GetPlayerLevel() const;
 	void AddToLevel(int32 InLevel);
-	void SetLevelP(int32 InLevel);
+	void SetPlayerLevel(int32 InLevel);
 	FOnPlayerStatChanged OnLevelChangedDelegate;
 
 	int32 GetXP() const;
@@ -36,10 +36,12 @@ public:
 
 	int32 GetAttributePoints() const;
 	void AddToAttributePoints(int32 InAttributePoints);
+	void SetAttributePoints(int32 InAttributePoints);
 	FOnPlayerStatChanged OnAttributePointsChangedDelegate;
 
 	int32 GetSpellPoints() const;
 	void AddToSpellPoints(int32 InSpellPoints);
+	void SetSpellPoints(int32 InSpellPoints);
 	FOnPlayerStatChanged OnSpellPointsChangedDelegate;
 
 public:

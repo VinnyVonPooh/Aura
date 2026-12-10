@@ -48,7 +48,7 @@ void AAuraPlayerState::AddToLevel(int32 InLevel)
 	OnLevelChangedDelegate.Broadcast(Level);
 }
 
-void AAuraPlayerState::SetLevelP(int32 InLevel)
+void AAuraPlayerState::SetPlayerLevel(int32 InLevel)
 {
 	Level = InLevel;
 	OnLevelChangedDelegate.Broadcast(Level);
@@ -82,6 +82,12 @@ void AAuraPlayerState::AddToAttributePoints(int32 InAttributePoints)
 	OnAttributePointsChangedDelegate.Broadcast(AttributePoints);
 }
 
+void AAuraPlayerState::SetAttributePoints(int32 InAttributePoints)
+{
+	AttributePoints = InAttributePoints;
+	OnAttributePointsChangedDelegate.Broadcast(AttributePoints);
+}
+
 int32 AAuraPlayerState::GetSpellPoints() const
 {
 	return SpellPoints;
@@ -90,6 +96,12 @@ int32 AAuraPlayerState::GetSpellPoints() const
 void AAuraPlayerState::AddToSpellPoints(int32 InSpellPoints)
 {
 	SpellPoints += InSpellPoints;
+	OnSpellPointsChangedDelegate.Broadcast(SpellPoints);
+}
+
+void AAuraPlayerState::SetSpellPoints(int32 InSpellPoints)
+{
+	SpellPoints = InSpellPoints;
 	OnSpellPointsChangedDelegate.Broadcast(SpellPoints);
 }
 
