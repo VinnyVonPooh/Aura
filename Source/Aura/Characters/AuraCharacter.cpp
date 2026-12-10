@@ -6,6 +6,7 @@
 #include "NiagaraComponent.h"
 #include "Aura/AuraGameplayTags.h"
 #include "Aura/AbilitySystem/AuraAbilitySystemComponent.h"
+#include "Aura/AbilitySystem/AuraAbilitySystemLibrary.h"
 #include "Aura/AbilitySystem/AuraAttributeSet.h"
 #include "Aura/AbilitySystem/Data/LevelUpInfo.h"
 #include "Aura/AbilitySystem/Debuff/DebuffNiagaraComponent.h"
@@ -60,8 +61,6 @@ void AAuraCharacter::PossessedBy(AController* NewController)
 	// Инициализация актора, владеющего системой абилок для сервера
 	InitAbilityActorInfo();
 	LoadProgress();
-
-	AddCharacterAbilities();
 }
 
 void AAuraCharacter::OnRep_PlayerState()
@@ -239,21 +238,24 @@ void AAuraCharacter::InitAbilityActorInfo()
 void AAuraCharacter::LoadProgress()
 {
 	const auto* AuraGameMode = Cast<AAuraGameModeBase>(UGameplayStatics::GetGameMode(this));
-	auto* SaveData = AuraGameMode->RetrieveInGameSaveData();
+	const auto* SaveData = AuraGameMode->RetrieveInGameSaveData();
 	if (!SaveData) {
 		return;
 	}
 
-	if (auto* AuraPlayerState = GetPlayerState<AAuraPlayerState>()) {
-		AuraPlayerState->SetPlayerLevel(SaveData->PlayerLevel);
-		AuraPlayerState->SetXP(SaveData->XP);
-		AuraPlayerState->SetAttributePoints(SaveData->AttributePoints);
-		AuraPlayerState->SetSpellPoints(SaveData->SpellPoints);
-	}
-
 	if (SaveData->bFirsTimeLoadIn) {
 		// Инициализация аттрибутов (сила, интеллект..) через эффект
-		// InitializeDefaultAttributes();
+		InitializeDefaultAttributes();
+		AddCharacterAbilities();
+	} else {
+		if (auto* AuraPlayerState = GetPlayerState<AAuraPlayerState>()) {
+			AuraPlayerState->SetPlayerLevel(SaveData->PlayerLevel);
+			AuraPlayerState->SetXP(SaveData->XP);
+			AuraPlayerState->SetAttributePoints(SaveData->AttributePoints);
+			AuraPlayerState->SetSpellPoints(SaveData->SpellPoints);
+		}
+
+		UAuraAbilitySystemLibrary::InitializeDefaultAttributesFromSaveData(this, GetAbilitySystemComponent(), SaveData);
 	}
 }
 

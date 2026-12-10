@@ -22,7 +22,8 @@ void UOverlayWidgetController::BindCallbacksToDependencies()
 {
 	GetAuraPS()->OnXPChangedDelegate.AddUObject(this, &ThisClass::OnXpChanged);
 
-	GetAuraPS()->OnLevelChangedDelegate.AddLambda([this](int32 NewLevel) { OnPlayerLevelChangedDelegate.Broadcast(NewLevel); });
+	GetAuraPS()->OnLevelChangedDelegate.AddLambda(
+		[this](int32 NewLevel, bool bLevelUp) { OnPlayerLevelChangedDelegate.Broadcast(NewLevel, bLevelUp); });
 
 	const auto* AuraAS = GetAuraAS();
 
