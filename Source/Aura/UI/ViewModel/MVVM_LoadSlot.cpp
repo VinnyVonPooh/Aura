@@ -28,3 +28,8 @@ void UMVVM_LoadSlot::SetMapName(FString InPMapName)
 {
 	UE_MVVM_SET_PROPERTY_VALUE(MapName, InPMapName);
 }
+
+void UMVVM_LoadSlot::SetPlayerLevel(int32 InPlayerLevel)
+{
+	UE_MVVM_SET_PROPERTY_VALUE(PlayerLevel, InPlayerLevel);
+}

@@ -31,6 +31,9 @@ public:
 	void SetMapName(FString InPMapName);
 	FString GetMapName() const { return MapName; }
 
+	void SetPlayerLevel(int32 InPlayerLevel);
+	int32 GetPlayerLevel() const { return PlayerLevel; }
+
 	UPROPERTY(BlueprintAssignable)
 	FSetWidgetSwitcherIndex SetWidgetSwitcherIndex;
 
@@ -55,4 +58,7 @@ private:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, FieldNotify, Setter, Getter, meta = (AllowPrivateAccess = "true"))
 	FString MapName;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, FieldNotify, Setter, Getter, meta = (AllowPrivateAccess = "true"))
+	int32 PlayerLevel;
 };
