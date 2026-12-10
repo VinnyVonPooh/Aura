@@ -8,6 +8,7 @@
 #include "Aura/AbilitySystem/AuraAbilitySystemComponent.h"
 #include "Aura/AbilitySystem/AuraAbilitySystemLibrary.h"
 #include "Aura/AbilitySystem/AuraAttributeSet.h"
+#include "Aura/AbilitySystem/Data/AbilityInfo.h"
 #include "Aura/AbilitySystem/Data/LevelUpInfo.h"
 #include "Aura/AbilitySystem/Debuff/DebuffNiagaraComponent.h"
 #include "Aura/Game/AuraGameInstance.h"
@@ -187,6 +188,10 @@ void AAuraCharacter::HideMagicCircle_Implementation()
 
 void AAuraCharacter::SaveProgress_Implementation(const FName& CheckpointTag)
 {
+	if (!HasAuthority()) {
+		return;
+	}
+
 	const auto* AuraGameMode = Cast<AAuraGameModeBase>(UGameplayStatics::GetGameMode(this));
 	auto* SaveData = AuraGameMode->RetrieveInGameSaveData();
 	if (!SaveData) {
@@ -206,6 +211,25 @@ void AAuraCharacter::SaveProgress_Implementation(const FName& CheckpointTag)
 	SaveData->Resilience = UAuraAttributeSet::GetResilienceAttribute().GetNumericValue(GetAttributeSet());
 	SaveData->Vigor = UAuraAttributeSet::GetVigorAttribute().GetNumericValue(GetAttributeSet());
 	SaveData->bFirsTimeLoadIn = false;
+
+	FForEachAbility SaveAbilityDelegate;
+	SaveAbilityDelegate.BindLambda([this, SaveData](const FGameplayAbilitySpec& AbilitySpec) {
+		const FGameplayTag AbilityTag = UAuraAbilitySystemComponent::GetAbilityTagFromSpec(AbilitySpec);
+		const auto* AbilityInfo = UAuraAbilitySystemLibrary::GetAbilityInfo(this);
+		const auto Info = AbilityInfo->FindAbilityInfoForTag(AbilityTag);
+
+		FSavedAbility SavedAbility;
+		SavedAbility.AbilityTag = AbilityTag;
+		SavedAbility.GameplayAbility = Info.Ability;
+		SavedAbility.AbilityLevel = AbilitySpec.Level;
+		SavedAbility.AbilitySlot = UAuraAbilitySystemComponent::GetInputTagFromSpec(AbilitySpec);
+		SavedAbility.AbilityStatus = UAuraAbilitySystemComponent::GetStatusFromSpec(AbilitySpec);
+
+		SaveData->SavedAbilities.Add(SavedAbility);
+	});
+
+	auto* AuraASC = Cast<UAuraAbilitySystemComponent>(AbilitySystemComponent);
+	AuraASC->ForEachAbility(SaveAbilityDelegate);
 
 	AuraGameMode->SaveInGameSaveData(SaveData);
 }
