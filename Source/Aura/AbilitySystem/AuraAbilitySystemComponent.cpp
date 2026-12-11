@@ -6,6 +6,7 @@
 #include "Abilities/AuraGameplayAbility.h"
 #include "Aura/AuraGameplayTags.h"
 #include "Aura/AuraLogChannels.h"
+#include "Aura/Game/LoadScreenSaveGame.h"
 #include "Aura/Interaction/PlayerInterface.h"
 #include "Data/AbilityInfo.h"
 
@@ -34,8 +35,38 @@ void UAuraAbilitySystemComponent::AddCharacterPassiveAbilities(const TArray<TSub
 {
 	for (const auto& AbilityClass : StartupPassiveAbilities) {
 		auto AbilitySpec = FGameplayAbilitySpec(AbilityClass, 1);
+		AbilitySpec.DynamicAbilityTags.AddTag(FAuraGameplayTags::Get().Abilities_Status_Equipped);
 		GiveAbilityAndActivateOnce(AbilitySpec);
 	}
+}
+
+void UAuraAbilitySystemComponent::AddCharacterAbilitiesFromSaveData(const ULoadScreenSaveGame* SaveData)
+{
+	const auto& GameplayTags = FAuraGameplayTags::Get();
+
+	for (const auto& Data : SaveData->SavedAbilities) {
+		const auto LoadedAbilityClass = Data.GameplayAbility;
+		auto LoadedAbilitySpec = FGameplayAbilitySpec(LoadedAbilityClass, Data.AbilityLevel);
+
+		LoadedAbilitySpec.DynamicAbilityTags.AddTag(Data.AbilitySlot);
+		LoadedAbilitySpec.DynamicAbilityTags.AddTag(Data.AbilityStatus);
+
+		if (Data.AbilityType == GameplayTags.Abilities_Type_Offensive) {
+
+			GiveAbility(LoadedAbilitySpec);
+
+		} else if (Data.AbilityType == GameplayTags.Abilities_Type_Passive) {
+
+			if (Data.AbilityStatus.MatchesTagExact(GameplayTags.Abilities_Status_Equipped)) {
+				GiveAbilityAndActivateOnce(LoadedAbilitySpec);
+			} else {
+				GiveAbility(LoadedAbilitySpec);
+			}
+		}
+	}
+
+	bStartupAbilitiesGiven = true;
+	AbilitiesGivenDelegate.Broadcast();
 }
 
 void UAuraAbilitySystemComponent::AbilityInputTagHeld(const FGameplayTag& InputTag)
@@ -296,17 +327,13 @@ void UAuraAbilitySystemComponent::ServerEquipAbility_Implementation(const FGamep
 					TryActivateAbility(AbilitySpec->Handle);
 					MulticastActivatePassiveEffect(AbilityTag, true);
 				}
+
+				// ставим абилке статус экипированной
+				AbilitySpec->DynamicAbilityTags.RemoveTag(GetStatusFromSpec(*AbilitySpec));
+				AbilitySpec->DynamicAbilityTags.AddTag(GameplayTags.Abilities_Status_Equipped);
 			}
 			// Чистим старый слот, записываем новый
 			AssignSlotToAbility(*AbilitySpec, Slot);
-
-			// TODO Проверить, надо ли это
-			// ставим абилке статус экипированной
-			if (Status.MatchesTagExact(GameplayTags.Abilities_Status_Unlocked)) {
-				AbilitySpec->DynamicAbilityTags.RemoveTag(GameplayTags.Abilities_Status_Unlocked);
-				AbilitySpec->DynamicAbilityTags.AddTag(GameplayTags.Abilities_Status_Equipped);
-			}
-
 			MarkAbilitySpecDirty(*AbilitySpec);
 		}
 
@@ -425,7 +452,6 @@ void UAuraAbilitySystemComponent::ServerSpendSpellPoint_Implementation(const FGa
 	}
 }
 
-
 // Для того чтобы эффект ловился и на клиенте и на сервере необходимо использовать такой нейминг конвеншн Client..._Implementation
 void UAuraAbilitySystemComponent::ClientEffectApplied_Implementation(UAbilitySystemComponent* AbilitySystemComponent,
 																	 const FGameplayEffectSpec& EffectSpec,
@@ -436,7 +462,6 @@ void UAuraAbilitySystemComponent::ClientEffectApplied_Implementation(UAbilitySys
 
 	EffectAssetTags.Broadcast(TagContainer);
 }
-
 
 void UAuraAbilitySystemComponent::ClientUpdateAbilityStatus_Implementation(const FGameplayTag& AbilityTag, const FGameplayTag& StatusTag,
 																		   int32 AbilityLevel)

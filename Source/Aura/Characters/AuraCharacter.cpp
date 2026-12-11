@@ -212,6 +212,8 @@ void AAuraCharacter::SaveProgress_Implementation(const FName& CheckpointTag)
 	SaveData->Vigor = UAuraAttributeSet::GetVigorAttribute().GetNumericValue(GetAttributeSet());
 	SaveData->bFirsTimeLoadIn = false;
 
+	SaveData->SavedAbilities.Empty();
+
 	FForEachAbility SaveAbilityDelegate;
 	SaveAbilityDelegate.BindLambda([this, SaveData](const FGameplayAbilitySpec& AbilitySpec) {
 		const FGameplayTag AbilityTag = UAuraAbilitySystemComponent::GetAbilityTagFromSpec(AbilitySpec);
@@ -224,8 +226,9 @@ void AAuraCharacter::SaveProgress_Implementation(const FName& CheckpointTag)
 		SavedAbility.AbilityLevel = AbilitySpec.Level;
 		SavedAbility.AbilitySlot = UAuraAbilitySystemComponent::GetInputTagFromSpec(AbilitySpec);
 		SavedAbility.AbilityStatus = UAuraAbilitySystemComponent::GetStatusFromSpec(AbilitySpec);
+		SavedAbility.AbilityType = Info.AbilityTypeTag;
 
-		SaveData->SavedAbilities.Add(SavedAbility);
+		SaveData->SavedAbilities.AddUnique(SavedAbility);
 	});
 
 	auto* AuraASC = Cast<UAuraAbilitySystemComponent>(AbilitySystemComponent);
@@ -272,6 +275,11 @@ void AAuraCharacter::LoadProgress()
 		InitializeDefaultAttributes();
 		AddCharacterAbilities();
 	} else {
+
+		if (auto* AuraASC = Cast<UAuraAbilitySystemComponent>(GetAbilitySystemComponent())) {
+			AuraASC->AddCharacterAbilitiesFromSaveData(SaveData);
+		}
+
 		if (auto* AuraPlayerState = GetPlayerState<AAuraPlayerState>()) {
 			AuraPlayerState->SetPlayerLevel(SaveData->PlayerLevel);
 			AuraPlayerState->SetXP(SaveData->XP);

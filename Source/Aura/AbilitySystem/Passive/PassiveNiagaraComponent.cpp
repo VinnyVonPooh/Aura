@@ -4,6 +4,7 @@
 
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
+#include "Aura/AuraGameplayTags.h"
 #include "Aura/AbilitySystem/AuraAbilitySystemComponent.h"
 #include "Aura/Interaction/CombatInterface.h"
 
@@ -19,12 +20,25 @@ void UPassiveNiagaraComponent::BeginPlay()
 	ICombatInterface* CombatInterface = Cast<ICombatInterface>(GetOwner());
 
 	if (auto* ASC = Cast<UAuraAbilitySystemComponent>(UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetOwner()))) {
+		
 		ASC->ActivatePassiveEffect.AddUObject(this, &ThisClass::OnPassiveActivate);
+		if (ASC->bStartupAbilitiesGiven) {
+			if (ASC->GetStatusFromAbilityTag(PassiveSpellTag) == FAuraGameplayTags::Get().Abilities_Status_Equipped) {
+				Activate();
+			}
+		}
+
 	} else if (CombatInterface) {
 
 		CombatInterface->GetOnOnASCRegisteredDelegate().AddWeakLambda(this, [this](UAbilitySystemComponent* InASC) {
 			if (auto* ASC = Cast<UAuraAbilitySystemComponent>(InASC)) {
+				
 				ASC->ActivatePassiveEffect.AddUObject(this, &ThisClass::OnPassiveActivate);
+				if (ASC->bStartupAbilitiesGiven) {
+					if (ASC->GetStatusFromAbilityTag(PassiveSpellTag) == FAuraGameplayTags::Get().Abilities_Status_Equipped) {
+						Activate();
+					}
+				}
 			}
 		});
 	}

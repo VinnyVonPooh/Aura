@@ -22,6 +22,8 @@ struct FSavedAbility
 {
 	GENERATED_BODY()
 
+	bool operator==(const FSavedAbility& Ability) const { return Ability.AbilityTag == AbilityTag; }
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ClassDefaults")
 	TSubclassOf<UGameplayAbility> GameplayAbility;
 

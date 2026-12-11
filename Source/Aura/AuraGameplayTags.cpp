@@ -162,6 +162,10 @@ void FAuraGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Abilities_Passive_ManaSiphon =
 		UGameplayTagsManager::Get().AddNativeGameplayTag(FName("Abilities.Passive.ManaSiphon"), FString("ManaSiphon Passive Ability"));
 
+	// Passive
+	GameplayTags.Abilities_Passive_ListenForEvent = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Passive.ListenForEvent"), FString("ListenForEvent Passive Ability"));
+
 	// ------------------ Cooldown -------------
 
 	GameplayTags.Cooldown_Fire_FireBolt =
