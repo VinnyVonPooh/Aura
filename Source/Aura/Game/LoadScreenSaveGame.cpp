@@ -5,7 +5,7 @@
 
 bool ULoadScreenSaveGame::HasMap(const FString& InMapName) const
 {
-	for (auto Map : SavedMap) {
+	for (auto Map : SavedMaps) {
 		if (Map.MapAssetName == InMapName) {
 			return true;
 		}
@@ -16,7 +16,7 @@ bool ULoadScreenSaveGame::HasMap(const FString& InMapName) const
 
 FSavedMap ULoadScreenSaveGame::GetSavedMapWithMapName(const FString& InMapName) const
 {
-	for (auto Map :  SavedMap) {
+	for (auto Map : SavedMaps) {
 		if (Map.MapAssetName == InMapName) {
 			return Map;
 		}

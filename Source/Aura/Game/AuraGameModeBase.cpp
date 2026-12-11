@@ -3,10 +3,13 @@
 #include "AuraGameModeBase.h"
 
 #include "AuraGameInstance.h"
+#include "EngineUtils.h"
 #include "LoadScreenSaveGame.h"
+#include "Aura/Interaction/SaveInterface.h"
 #include "Aura/UI/ViewModel/MVVM_LoadSlot.h"
 #include "GameFramework/PlayerStart.h"
 #include "Kismet/GameplayStatics.h"
+#include "Serialization/ObjectAndNameAsStringProxyArchive.h"
 
 AActor* AAuraGameModeBase::ChoosePlayerStart_Implementation(AController* Player)
 {
@@ -57,6 +60,7 @@ ULoadScreenSaveGame* AAuraGameModeBase::GetSaveSlotData(const FString& SLotName,
 ULoadScreenSaveGame* AAuraGameModeBase::RetrieveInGameSaveData() const
 {
 	const auto* AuraGameInstance = Cast<UAuraGameInstance>(GetGameInstance());
+	check(AuraGameInstance);
 
 	const FString InGameLoadSlotName = AuraGameInstance->LoadSlotName;
 	const int32 InGameLoadSlotIndex = AuraGameInstance->LoadSlotIndex;
@@ -66,12 +70,60 @@ ULoadScreenSaveGame* AAuraGameModeBase::RetrieveInGameSaveData() const
 void AAuraGameModeBase::SaveInGameSaveData(ULoadScreenSaveGame* SaveObject) const
 {
 	auto* AuraGameInstance = Cast<UAuraGameInstance>(GetGameInstance());
+	check(AuraGameInstance);
 	AuraGameInstance->PlayerStartTag = SaveObject->PlayerStartTag;
 
 	const FString InGameLoadSlotName = AuraGameInstance->LoadSlotName;
 	const int32 InGameLoadSlotIndex = AuraGameInstance->LoadSlotIndex;
 
 	UGameplayStatics::SaveGameToSlot(SaveObject, InGameLoadSlotName, InGameLoadSlotIndex);
+}
+
+void AAuraGameModeBase::SaveWorldState(UWorld* World)
+{
+	FString WorldName = World->GetMapName();
+	WorldName.RemoveFromStart(World->StreamingLevelsPrefix);
+
+	const auto* AuraGameInstance = Cast<UAuraGameInstance>(GetGameInstance());
+	check(AuraGameInstance);
+
+	if (auto* SaveGame = GetSaveSlotData(AuraGameInstance->LoadSlotName, AuraGameInstance->LoadSlotIndex)) {
+		if (!SaveGame->HasMap(WorldName)) {
+			
+			FSavedMap NewSavedMap;
+			NewSavedMap.MapAssetName = WorldName;
+			SaveGame->SavedMaps.Add(NewSavedMap);
+		}
+
+		FSavedMap SavedMap = SaveGame->GetSavedMapWithMapName(WorldName);
+		SavedMap.SavedActors.Empty();
+
+		for (FActorIterator It(World); It; ++It) {
+			AActor* Actor = *It;
+			if (!IsValid(Actor) || ! Actor->Implements<USaveInterface>()) {
+				continue;
+			}
+
+			FSavedActor SavedActor;
+			SavedActor.ActorName = Actor->GetFName();
+			SavedActor.Transform = Actor->GetTransform();
+
+			FMemoryWriter MemoryWriter(SavedActor.Bytes);
+			FObjectAndNameAsStringProxyArchive Archive(MemoryWriter, true);
+			Archive.ArIsSaveGame = true;
+
+			Actor->Serialize(Archive);
+
+			SavedMap.SavedActors.AddUnique(SavedActor);
+		}
+
+		for (auto& MapToReplace : SaveGame->SavedMaps) {
+			if (MapToReplace.MapAssetName == WorldName) {
+				MapToReplace = SavedMap;
+			}
+		}
+		UGameplayStatics::SaveGameToSlot(SaveGame, AuraGameInstance->LoadSlotName, AuraGameInstance->LoadSlotIndex);
+	}
 }
 
 void AAuraGameModeBase::DeleteSlot(const FString& SLotName, int32 SlotIndex)

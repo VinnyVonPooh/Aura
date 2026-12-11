@@ -25,6 +25,8 @@ public:
 	ULoadScreenSaveGame* RetrieveInGameSaveData() const;
 	void SaveInGameSaveData(ULoadScreenSaveGame* SaveObject) const;
 
+	void SaveWorldState(UWorld* World);
+
 	static void DeleteSlot(const FString& SLotName, int32 SlotIndex);
 
 	void TravelToMap(const UMVVM_LoadSlot* Slot) const;

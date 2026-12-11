@@ -141,5 +141,5 @@ public:
 	FSavedMap GetSavedMapWithMapName(const FString& InMapName) const;
 
 	UPROPERTY()
-	TArray<FSavedMap> SavedMap;
+	TArray<FSavedMap> SavedMaps;
 };
