@@ -2,8 +2,10 @@
 
 #include "Checkpoint.h"
 
+#include "Aura/Game/AuraGameModeBase.h"
 #include "Aura/Interaction/PlayerInterface.h"
 #include "Components/SphereComponent.h"
+#include "Kismet/GameplayStatics.h"
 
 ACheckpoint::ACheckpoint(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
@@ -22,6 +24,18 @@ ACheckpoint::ACheckpoint(const FObjectInitializer& ObjectInitializer)
 	Sphere->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
 }
 
+bool ACheckpoint::ShouldLoadTransform_Implementation() const
+{
+	return false;
+}
+
+void ACheckpoint::LoadActor_Implementation()
+{
+	if (bReached) {
+		HandleGlowEffect();
+	}
+}
+
 void ACheckpoint::BeginPlay()
 {
 	Super::BeginPlay();
@@ -34,7 +48,13 @@ void ACheckpoint::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, AAct
 {
 	if (OtherActor->Implements<UPlayerInterface>()) {
 
+		bReached = true;
+		if (const auto* AuraGM = Cast<AAuraGameModeBase>(UGameplayStatics::GetGameMode(this))) {
+			AuraGM->SaveWorldState(GetWorld());
+		}
+
 		IPlayerInterface::Execute_SaveProgress(OtherActor, PlayerStartTag);
+
 		HandleGlowEffect();
 	}
 }

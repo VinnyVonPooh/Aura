@@ -25,7 +25,8 @@ public:
 	ULoadScreenSaveGame* RetrieveInGameSaveData() const;
 	void SaveInGameSaveData(ULoadScreenSaveGame* SaveObject) const;
 
-	void SaveWorldState(UWorld* World);
+	void SaveWorldState(UWorld* World) const;
+	void LoadWorldState(UWorld* World) const;
 
 	static void DeleteSlot(const FString& SLotName, int32 SlotIndex);
 

@@ -11,7 +11,6 @@
 #include "Aura/AbilitySystem/Data/AbilityInfo.h"
 #include "Aura/AbilitySystem/Data/LevelUpInfo.h"
 #include "Aura/AbilitySystem/Debuff/DebuffNiagaraComponent.h"
-#include "Aura/Game/AuraGameInstance.h"
 #include "Aura/Game/AuraGameModeBase.h"
 #include "Aura/Game/LoadScreenSaveGame.h"
 #include "Aura/Player/AuraPlayerController.h"
@@ -62,6 +61,10 @@ void AAuraCharacter::PossessedBy(AController* NewController)
 	// Инициализация актора, владеющего системой абилок для сервера
 	InitAbilityActorInfo();
 	LoadProgress();
+
+	if (const auto* AuraGameMode = Cast<AAuraGameModeBase>(UGameplayStatics::GetGameMode(this))) {
+		AuraGameMode->LoadWorldState(GetWorld());
+	}
 }
 
 void AAuraCharacter::OnRep_PlayerState()

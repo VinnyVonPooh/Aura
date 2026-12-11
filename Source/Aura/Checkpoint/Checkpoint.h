@@ -16,6 +16,12 @@ class AURA_API ACheckpoint : public APlayerStart, public ISaveInterface
 public:
 	ACheckpoint(const FObjectInitializer& ObjectInitializer);
 
+	// --------- ISaveInterface-----------
+	virtual bool ShouldLoadTransform_Implementation() const override;
+	virtual void LoadActor_Implementation() override;
+
+	// -------End ISaveInterface-----------
+
 	UPROPERTY(SaveGame)
 	bool bReached = false;
 
