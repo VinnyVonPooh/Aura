@@ -43,6 +43,35 @@ struct FSavedAbility
 	int32 AbilityLevel;
 };
 
+USTRUCT(BlueprintType)
+struct FSavedActor
+{
+	GENERATED_BODY()
+
+	bool operator==(const FSavedActor& SavedActor) const { return SavedActor.ActorName == ActorName; }
+
+	UPROPERTY()
+	FName ActorName = FName();
+
+	UPROPERTY()
+	FTransform Transform = FTransform();
+
+	UPROPERTY()
+	TArray<uint8> Bytes;
+};
+
+USTRUCT(BlueprintType)
+struct FSavedMap
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString MapAssetName = FString();
+
+	UPROPERTY()
+	TArray<FSavedActor> SavedActors;
+};
+
 UCLASS()
 class AURA_API ULoadScreenSaveGame : public USaveGame
 {
@@ -69,6 +98,7 @@ public:
 	UPROPERTY()
 	bool bFirsTimeLoadIn = true;
 
+public:
 	// ----- Player -----
 
 	UPROPERTY()
@@ -83,6 +113,9 @@ public:
 	UPROPERTY()
 	int32 AttributePoints = 0;
 
+public:
+	// ---- Attributes ---
+
 	UPROPERTY()
 	float Strength = 0;
 
@@ -95,6 +128,18 @@ public:
 	UPROPERTY()
 	float Vigor = 0;
 
+public:
+	// ---- Abilities ---
+
 	UPROPERTY()
 	TArray<FSavedAbility> SavedAbilities;
+
+public:
+	// ---- Maps ---
+
+	bool HasMap(const FString& InMapName) const;
+	FSavedMap GetSavedMapWithMapName(const FString& InMapName) const;
+
+	UPROPERTY()
+	TArray<FSavedMap> SavedMap;
 };
