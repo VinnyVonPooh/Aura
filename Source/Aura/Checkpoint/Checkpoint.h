@@ -37,8 +37,8 @@ protected:
 
 	void HandleGlowEffect();
 
-private:
-	UPROPERTY(VisibleAnywhere)
+protected:
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<UStaticMeshComponent> CheckpointMesh;
 
 	UPROPERTY(VisibleAnywhere)
