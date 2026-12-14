@@ -18,6 +18,13 @@ struct FInputActionValue;
 class UInputAction;
 class UInputMappingContext;
 
+enum class ETargetingStatus : uint8
+{
+	TargetingEnemy,
+	TargetingNonEnemy,
+	NotTargeting
+};
+
 UCLASS()
 class AURA_API AAuraPlayerController : public APlayerController
 {
@@ -89,7 +96,7 @@ private:
 	float FollowTime = 0.f;
 	float ShortPressThreshold = 0.5f;
 	bool bAutoRunning = false;
-	bool bTargeting = false;
+	ETargetingStatus TargetingStatus = ETargetingStatus::NotTargeting;
 
 	UPROPERTY(EditDefaultsOnly)
 	float AutoRunAcceptanceRadius = 50.f;
@@ -105,8 +112,11 @@ private:
 	void CursorTrace(); // реализация функционала подсветки акторов
 
 	// акторы для функционала подсветки этих акторов
-	TScriptInterface<IHighlightInterface> LastActor;
-	TScriptInterface<IHighlightInterface> ThisActor;
+	UPROPERTY()
+	TObjectPtr<AActor> LastActor;
+
+	UPROPERTY()
+	TObjectPtr<AActor> ThisActor;
 
 	FHitResult CursorHit;
 };

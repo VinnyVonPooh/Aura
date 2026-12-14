@@ -12,6 +12,7 @@
 #include "Aura/AbilitySystem/AuraAbilitySystemComponent.h"
 #include "Aura/Actor/MagicCircle.h"
 #include "Aura/Input/AuraInputComponent.h"
+#include "Aura/Interaction/EnemyInterface.h"
 #include "Aura/Interaction/HighlightInterface.h"
 #include "Aura/UI/Widget/DamageTextComponent.h"
 #include "Components/DecalComponent.h"
@@ -141,8 +142,13 @@ void AAuraPlayerController::AbilityInputTagPressed(FGameplayTag InputTag)
 		return;
 	}
 	if (InputTag.MatchesTagExact(FAuraGameplayTags::Get().InputTag_LMB)) {
-		bTargeting = ThisActor != nullptr;
-		bAutoRunning = false;
+		if (IsValid(ThisActor)) {
+			TargetingStatus =
+				ThisActor->Implements<UEnemyInterface>() ? ETargetingStatus::TargetingEnemy : ETargetingStatus::TargetingNonEnemy;
+			bAutoRunning = false;
+		} else {
+			TargetingStatus = ETargetingStatus::NotTargeting;
+		}
 	}
 
 	if (GetASC()) {
@@ -166,7 +172,7 @@ void AAuraPlayerController::AbilityInputTagReleased(FGameplayTag InputTag)
 		GetASC()->AbilityInputTagReleased(InputTag);
 	}
 
-	if (!bTargeting && !bShiftKeyDown) {
+	if ((TargetingStatus != ETargetingStatus::TargetingEnemy) && !bShiftKeyDown) {
 		const APawn* ControlledPawn = GetPawn();
 		if (FollowTime <= ShortPressThreshold && ControlledPawn) {
 			if (const auto* NavPath =
@@ -188,7 +194,7 @@ void AAuraPlayerController::AbilityInputTagReleased(FGameplayTag InputTag)
 		}
 
 		FollowTime = 0.f;
-		bTargeting = false;
+		TargetingStatus = ETargetingStatus::NotTargeting;
 	}
 }
 
@@ -197,7 +203,9 @@ void AAuraPlayerController::AbilityInputTagHeld(FGameplayTag InputTag)
 	if (GetASC() && GetASC()->HasMatchingGameplayTag(FAuraGameplayTags::Get().Player_Block_InputHeld)) {
 		return;
 	}
-	if (!InputTag.MatchesTagExact(FAuraGameplayTags::Get().InputTag_LMB) || bTargeting || bShiftKeyDown) {
+	if (!InputTag.MatchesTagExact(FAuraGameplayTags::Get().InputTag_LMB) //
+		|| (TargetingStatus == ETargetingStatus::TargetingEnemy)		 //
+		|| bShiftKeyDown) {
 		if (GetASC()) {
 			GetASC()->AbilityInputTagHeld(InputTag);
 		}
@@ -252,14 +260,14 @@ void AAuraPlayerController::CursorTrace()
 {
 	// если запущена абилка, дающая этот тег, то перестаём подсвечивать
 	if (GetASC() && GetASC()->HasMatchingGameplayTag(FAuraGameplayTags::Get().Player_Block_CursorTrace)) {
-		if (LastActor) {
-			LastActor->UnHighlightActor();
-			LastActor = nullptr;
+		if (IsValid(LastActor) && LastActor->Implements<UHighlightInterface>()) {
+			IHighlightInterface::Execute_UnHighlightActor(LastActor);
 		}
-		if (ThisActor) {
-			ThisActor->UnHighlightActor();
-			ThisActor = nullptr;
+		if (IsValid(ThisActor) && ThisActor->Implements<UHighlightInterface>()) {
+			IHighlightInterface::Execute_UnHighlightActor(ThisActor);
 		}
+		LastActor = nullptr;
+		ThisActor = nullptr;
 		return;
 	}
 	const ECollisionChannel TraceChannel = IsValid(MagicCircle) ? ECC_ExcludePlayers : ECC_Visibility;
@@ -269,14 +277,18 @@ void AAuraPlayerController::CursorTrace()
 		return;
 	}
 	LastActor = ThisActor;
-	ThisActor = CursorHit.GetActor();
+	ThisActor = nullptr;
+
+	if (IsValid(CursorHit.GetActor()) && CursorHit.GetActor()->Implements<UHighlightInterface>()) {
+		ThisActor = CursorHit.GetActor();
+	}
 
 	if (LastActor != ThisActor) {
-		if (LastActor) {
-			LastActor->UnHighlightActor();
+		if (IsValid(LastActor) && LastActor->Implements<UHighlightInterface>()) {
+			IHighlightInterface::Execute_UnHighlightActor(LastActor);
 		}
-		if (ThisActor) {
-			ThisActor->HighlightActor();
+		if (IsValid(ThisActor) && ThisActor->Implements<UHighlightInterface>()) {
+			IHighlightInterface::Execute_HighlightActor(ThisActor);
 		}
 	}
 }
