@@ -175,6 +175,14 @@ void AAuraPlayerController::AbilityInputTagReleased(FGameplayTag InputTag)
 	if ((TargetingStatus != ETargetingStatus::TargetingEnemy) && !bShiftKeyDown) {
 		const APawn* ControlledPawn = GetPawn();
 		if (FollowTime <= ShortPressThreshold && ControlledPawn) {
+			if (IsValid(ThisActor) && ThisActor->Implements<UHighlightInterface>()) {
+				IHighlightInterface::Execute_SetMoveToLocation(ThisActor, CachedDestination);
+			} else {
+				if (GetASC() && !GetASC()->HasMatchingGameplayTag(FAuraGameplayTags::Get().Player_Block_InputHeld)) {
+					UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, ClickNiagaraSystem, CachedDestination);
+				}
+			}
+
 			if (const auto* NavPath =
 					UNavigationSystemV1::FindPathToLocationSynchronously(this, ControlledPawn->GetActorLocation(), CachedDestination)) {
 
@@ -187,9 +195,6 @@ void AAuraPlayerController::AbilityInputTagReleased(FGameplayTag InputTag)
 					CachedDestination = NavPath->PathPoints[NavPath->PathPoints.Num() - 1];
 					bAutoRunning = true;
 				}
-			}
-			if (GetASC() && !GetASC()->HasMatchingGameplayTag(FAuraGameplayTags::Get().Player_Block_InputHeld)) {
-				UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, ClickNiagaraSystem, CachedDestination);
 			}
 		}
 

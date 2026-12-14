@@ -18,6 +18,11 @@ AAuraEnemy::AAuraEnemy()
 {
 	// для поиска того, что есть под курсором, блокируем видимый канал = детектится в этом канале
 	GetMesh()->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+	
+	GetMesh()->SetCustomDepthStencilValue(CUSTOM_DEPTH_RED);
+	GetMesh()->MarkRenderStateDirty();
+	Weapon->SetCustomDepthStencilValue(CUSTOM_DEPTH_RED);
+	Weapon->MarkRenderStateDirty();
 
 	AbilitySystemComponent = CreateDefaultSubobject<UAuraAbilitySystemComponent>("AbilitySystemComponent");
 	AbilitySystemComponent->SetIsReplicated(true);
@@ -55,11 +60,9 @@ void AAuraEnemy::PossessedBy(AController* NewController)
 void AAuraEnemy::HighlightActor_Implementation()
 {
 	GetMesh()->SetRenderCustomDepth(true);
-	GetMesh()->SetCustomDepthStencilValue(CUSTOM_DEPTH_RED);
 
 	if (Weapon) {
 		Weapon->SetRenderCustomDepth(true);
-		Weapon->SetCustomDepthStencilValue(CUSTOM_DEPTH_RED);
 	}
 }
 
@@ -70,6 +73,11 @@ void AAuraEnemy::UnHighlightActor_Implementation()
 	if (Weapon) {
 		Weapon->SetRenderCustomDepth(false);
 	}
+}
+
+void AAuraEnemy::SetMoveToLocation_Implementation(FVector& OutDestination)
+{
+	// НИчего не делаем
 }
 
 void AAuraEnemy::SetCombatTarget_Implementation(AActor* InCombatTarget)
