@@ -12,7 +12,7 @@
 #include "Aura/AbilitySystem/AuraAbilitySystemComponent.h"
 #include "Aura/Actor/MagicCircle.h"
 #include "Aura/Input/AuraInputComponent.h"
-#include "Aura/Interaction/EnemyInterface.h"
+#include "Aura/Interaction/HighlightInterface.h"
 #include "Aura/UI/Widget/DamageTextComponent.h"
 #include "Components/DecalComponent.h"
 #include "Components/SplineComponent.h"
