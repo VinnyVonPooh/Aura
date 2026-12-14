@@ -30,8 +30,11 @@ public:
 	virtual void SetMoveToLocation_Implementation(FVector& OutDestination) override;
 	// -------End IHighlightInterface -----------
 
-	UPROPERTY(SaveGame)
+	UPROPERTY(BlueprintReadWrite, SaveGame)
 	bool bReached = false;
+
+	UPROPERTY(EditAnywhere)
+	bool bBindOverlapCallback = true;
 
 protected:
 	virtual void BeginPlay() override;
@@ -43,6 +46,7 @@ protected:
 	UFUNCTION(BlueprintImplementableEvent)
 	void CheckpointReached(UMaterialInstanceDynamic* DynamicMaterialInstance);
 
+	UFUNCTION(BlueprintCallable)
 	void HandleGlowEffect();
 
 protected:
