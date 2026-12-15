@@ -19,13 +19,14 @@ class AURA_API AAuraGameModeBase : public AGameModeBase
 
 public:
 	virtual AActor* ChoosePlayerStart_Implementation(AController* Player) override;
+	FString GetMapNameFromMapAssetName(const FString& MapAssetName) const;
 
 	void SaveSlotData(const UMVVM_LoadSlot* LoadSlot, int32 SlotIndex) const;
 	ULoadScreenSaveGame* GetSaveSlotData(const FString& SLotName, int32 SlotIndex) const;
 	ULoadScreenSaveGame* RetrieveInGameSaveData() const;
 	void SaveInGameSaveData(ULoadScreenSaveGame* SaveObject) const;
 
-	void SaveWorldState(UWorld* World) const;
+	void SaveWorldState(UWorld* World, const FString& DestinationMapAssetName = FString()) const;
 	void LoadWorldState(UWorld* World) const;
 
 	static void DeleteSlot(const FString& SLotName, int32 SlotIndex);

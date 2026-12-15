@@ -74,6 +74,7 @@ void ACheckpoint::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, AAct
 
 		bReached = true;
 		if (const auto* AuraGM = Cast<AAuraGameModeBase>(UGameplayStatics::GetGameMode(this))) {
+			// Сохранение мира в котором сейчас находимся
 			AuraGM->SaveWorldState(GetWorld());
 		}
 

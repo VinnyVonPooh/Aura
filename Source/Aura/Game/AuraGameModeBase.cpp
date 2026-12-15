@@ -33,6 +33,16 @@ AActor* AAuraGameModeBase::ChoosePlayerStart_Implementation(AController* Player)
 	return nullptr;
 }
 
+FString AAuraGameModeBase::GetMapNameFromMapAssetName(const FString& MapAssetName) const
+{
+	for (auto& Map:Maps) {
+		if (Map.Value.ToSoftObjectPath().GetAssetName() == MapAssetName) {
+			return Map.Key;
+		}
+	}
+	return FString();
+}
+
 void AAuraGameModeBase::SaveSlotData(const UMVVM_LoadSlot* LoadSlot, int32 SlotIndex) const
 {
 	DeleteSlot(LoadSlot->GetLoadSlotName(), SlotIndex);
@@ -80,7 +90,7 @@ void AAuraGameModeBase::SaveInGameSaveData(ULoadScreenSaveGame* SaveObject) cons
 	UGameplayStatics::SaveGameToSlot(SaveObject, InGameLoadSlotName, InGameLoadSlotIndex);
 }
 
-void AAuraGameModeBase::SaveWorldState(UWorld* World) const
+void AAuraGameModeBase::SaveWorldState(UWorld* World, const FString& DestinationMapAssetName) const
 {
 	FString WorldName = World->GetMapName();
 	WorldName.RemoveFromStart(World->StreamingLevelsPrefix);
@@ -89,6 +99,12 @@ void AAuraGameModeBase::SaveWorldState(UWorld* World) const
 	check(AuraGameInstance);
 
 	if (auto* SaveGame = GetSaveSlotData(AuraGameInstance->LoadSlotName, AuraGameInstance->LoadSlotIndex)) {
+		
+		if (!DestinationMapAssetName.IsEmpty()) {
+			SaveGame->MapAssetName = DestinationMapAssetName;
+			SaveGame->MapName = GetMapNameFromMapAssetName(DestinationMapAssetName);
+		}
+		
 		if (!SaveGame->HasMap(WorldName)) {
 
 			FSavedMap NewSavedMap;
