@@ -42,6 +42,42 @@ AAuraEnemy::AAuraEnemy()
 	BaseWalkSpeed = 250.f;
 }
 
+void AAuraEnemy::BeginPlay()
+{
+	Super::BeginPlay();
+
+	check(AbilitySystemComponent);
+
+	GetCharacterMovement()->MaxWalkSpeed = BaseWalkSpeed;
+	InitAbilityActorInfo();
+	if (HasAuthority()) {
+		// предоставляем абилки врагу
+		UAuraAbilitySystemLibrary::GiveStartupAbilities(this, AbilitySystemComponent, CharacterClass);
+	}
+
+	if (auto* AuraUserWidget = Cast<UAuraUserWidget>(HealthBar->GetUserWidgetObject())) {
+		AuraUserWidget->SetWidgetController(this);
+	}
+
+	// Привязка изменения значения жизни к сигналу об этом
+	if (const auto* AuraAS = Cast<UAuraAttributeSet>(AttributeSet)) {
+		AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(AuraAS->GetHealthAttribute())
+			.AddLambda([this](const FOnAttributeChangeData& Data) { OnHealthChanged.Broadcast(Data.NewValue); });
+
+		AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(AuraAS->GetMaxHealthAttribute())
+			.AddLambda([this](const FOnAttributeChangeData& Data) { OnMaxHealthChanged.Broadcast(Data.NewValue); });
+
+		// Привязка колбека при получении/удалении врагом тега на это
+		AbilitySystemComponent->RegisterGameplayTagEvent(FAuraGameplayTags::Get().Effects_HitReact, EGameplayTagEventType::NewOrRemoved)
+			.AddUObject(this, &ThisClass::HitReactTagChanged);
+
+		// отсылаем начальные значения
+		OnHealthChanged.Broadcast(AuraAS->GetHealth());
+		OnMaxHealthChanged.Broadcast(AuraAS->GetMaxHealth());
+	}
+}
+
+
 void AAuraEnemy::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
@@ -102,43 +138,9 @@ void AAuraEnemy::Die(const FVector& DeathImpulse)
 	if (AuraAIController && AuraAIController->GetBlackboardComponent()) {
 		AuraAIController->GetBlackboardComponent()->SetValueAsBool(FName("Dead"), true);
 	}
+	SpawnLoot();
 
 	Super::Die(DeathImpulse);
-}
-
-void AAuraEnemy::BeginPlay()
-{
-	Super::BeginPlay();
-
-	check(AbilitySystemComponent);
-
-	GetCharacterMovement()->MaxWalkSpeed = BaseWalkSpeed;
-	InitAbilityActorInfo();
-	if (HasAuthority()) {
-		// предоставляем абилки врагу
-		UAuraAbilitySystemLibrary::GiveStartupAbilities(this, AbilitySystemComponent, CharacterClass);
-	}
-
-	if (auto* AuraUserWidget = Cast<UAuraUserWidget>(HealthBar->GetUserWidgetObject())) {
-		AuraUserWidget->SetWidgetController(this);
-	}
-
-	// Привязка изменения значения жизни к сигналу об этом
-	if (const auto* AuraAS = Cast<UAuraAttributeSet>(AttributeSet)) {
-		AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(AuraAS->GetHealthAttribute())
-			.AddLambda([this](const FOnAttributeChangeData& Data) { OnHealthChanged.Broadcast(Data.NewValue); });
-
-		AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(AuraAS->GetMaxHealthAttribute())
-			.AddLambda([this](const FOnAttributeChangeData& Data) { OnMaxHealthChanged.Broadcast(Data.NewValue); });
-
-		// Привязка колбека при получении/удалении врагом тега на это
-		AbilitySystemComponent->RegisterGameplayTagEvent(FAuraGameplayTags::Get().Effects_HitReact, EGameplayTagEventType::NewOrRemoved)
-			.AddUObject(this, &ThisClass::HitReactTagChanged);
-
-		// отсылаем начальные значения
-		OnHealthChanged.Broadcast(AuraAS->GetHealth());
-		OnMaxHealthChanged.Broadcast(AuraAS->GetMaxHealth());
-	}
 }
 
 void AAuraEnemy::InitAbilityActorInfo()

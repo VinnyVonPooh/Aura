@@ -20,7 +20,7 @@ class AURA_API AAuraEnemy : public AAuraCharacterBase, public IEnemyInterface, p
 
 public:
 	AAuraEnemy();
-
+	virtual void BeginPlay() override;
 	virtual void PossessedBy(AController* NewController) override;
 
 	// --------- IHighlightInterface -----------
@@ -54,13 +54,15 @@ public:
 	TObjectPtr<AActor> CombatTarget;
 
 protected:
-	virtual void BeginPlay() override;
 	virtual void InitAbilityActorInfo() override;
 	// Инициализация аттрибутов не дефолтных, а из таблицы по классу персонажа
 	virtual void InitializeDefaultAttributes() const override;
 
 	void HitReactTagChanged(const FGameplayTag CallbackTag, int32 NewCount);
 	virtual void StunTagChanged(const FGameplayTag CallbackTag, int32 NewCount) override;
+
+	UFUNCTION(BlueprintImplementableEvent)
+	void SpawnLoot();
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Character Class Defaults")
 	int32 Level = 1;
