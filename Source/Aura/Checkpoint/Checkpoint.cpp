@@ -74,8 +74,13 @@ void ACheckpoint::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, AAct
 
 		bReached = true;
 		if (const auto* AuraGM = Cast<AAuraGameModeBase>(UGameplayStatics::GetGameMode(this))) {
+			
+			auto* World = GetWorld();
+			FString MapName = World->GetMapName();
+			MapName.RemoveFromStart(World->StreamingLevelsPrefix);
+
 			// Сохранение мира в котором сейчас находимся
-			AuraGM->SaveWorldState(GetWorld());
+			AuraGM->SaveWorldState(World, MapName);
 		}
 
 		IPlayerInterface::Execute_SaveProgress(OtherActor, PlayerStartTag);

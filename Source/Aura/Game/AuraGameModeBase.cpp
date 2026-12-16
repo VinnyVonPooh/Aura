@@ -8,6 +8,7 @@
 #include "Aura/AuraLogChannels.h"
 #include "Aura/Interaction/SaveInterface.h"
 #include "Aura/UI/ViewModel/MVVM_LoadSlot.h"
+#include "GameFramework/Character.h"
 #include "GameFramework/PlayerStart.h"
 #include "Kismet/GameplayStatics.h"
 #include "Serialization/ObjectAndNameAsStringProxyArchive.h"
@@ -52,6 +53,7 @@ void AAuraGameModeBase::SaveSlotData(const UMVVM_LoadSlot* LoadSlot, int32 SlotI
 	LoadScreenSaveGame->MapName = LoadSlot->GetMapName();
 	LoadScreenSaveGame->SaveSlotStatus = ESaveSlotStatus::Taken;
 	LoadScreenSaveGame->PlayerStartTag = LoadSlot->PlayerStartTag;
+	LoadScreenSaveGame->MapAssetName = LoadSlot->MapAssetName;
 
 	UGameplayStatics::SaveGameToSlot(LoadScreenSaveGame, LoadSlot->GetLoadSlotName(), SlotIndex);
 }
@@ -201,6 +203,15 @@ void AAuraGameModeBase::TravelToMap(const UMVVM_LoadSlot* Slot) const
 	if (const auto* Map = Maps.Find(Slot->GetMapName())) {
 		UGameplayStatics::OpenLevelBySoftObjectPtr(this, *Map);
 	}
+}
+
+void AAuraGameModeBase::PlayerDied(ACharacter* DeadCharacter)
+{
+	const auto* SaveGame = RetrieveInGameSaveData();
+	if (!IsValid(SaveGame)) {
+		return;
+	}
+	UGameplayStatics::OpenLevel(DeadCharacter, FName(SaveGame->MapAssetName));
 }
 
 void AAuraGameModeBase::BeginPlay()

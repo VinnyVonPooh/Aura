@@ -33,6 +33,8 @@ public:
 
 	void TravelToMap(const UMVVM_LoadSlot* Slot) const;
 
+	void PlayerDied(ACharacter* DeadCharacter);
+
 	// таблица с информацией о аттрибутах врагов в зависимости от класса
 	UPROPERTY(EditDefaultsOnly, Category = "Character Class Defaults")
 	TObjectPtr<UCharacterClassInfo> CharacterClassInfo;

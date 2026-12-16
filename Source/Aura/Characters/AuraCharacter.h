@@ -22,6 +22,7 @@ public:
 
 	//--------- CombatInterface --------------
 	virtual int32 GetPlayerLevel_Implementation() const override;
+	virtual void Die(const FVector& DeathImpulse) override;
 	//--------- end CombatInterface --------------
 
 	//--------- PlayerInterface --------------
@@ -50,6 +51,11 @@ protected:
 
 	virtual void OnRep_Burned() override;
 	virtual void OnRep_Stunned() override;
+
+	UPROPERTY(EditDefaultsOnly)
+	float DeathTime = 5.f;
+
+	FTimerHandle DeathTimer;
 
 private:
 	UFUNCTION(NetMulticast, Reliable)
