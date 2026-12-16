@@ -54,6 +54,8 @@ public:
 	virtual bool IsBeingShocked_Implementation() const override;
 	//--------- end CombatInterface --------------
 
+	void SetCharacterClass(ECharacterClass InClass) { CharacterClass = InClass; }
+
 	UFUNCTION(NetMulticast, Reliable)
 	virtual void MulticastHandleDeath(const FVector& DeathImpulse); // Для всех маших - сервер, клиент
 

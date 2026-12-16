@@ -269,29 +269,26 @@ void AAuraCharacter::LoadProgress()
 {
 	const auto* AuraGameMode = Cast<AAuraGameModeBase>(UGameplayStatics::GetGameMode(this));
 	const auto* SaveData = AuraGameMode->RetrieveInGameSaveData();
-	if (!SaveData) {
-		return;
-	}
+	if (!SaveData || SaveData->bFirsTimeLoadIn) {
 
-	if (SaveData->bFirsTimeLoadIn) {
 		// Инициализация аттрибутов (сила, интеллект..) через эффект
 		InitializeDefaultAttributes();
 		AddCharacterAbilities();
-	} else {
-
-		if (auto* AuraASC = Cast<UAuraAbilitySystemComponent>(GetAbilitySystemComponent())) {
-			AuraASC->AddCharacterAbilitiesFromSaveData(SaveData);
-		}
-
-		if (auto* AuraPlayerState = GetPlayerState<AAuraPlayerState>()) {
-			AuraPlayerState->SetPlayerLevel(SaveData->PlayerLevel);
-			AuraPlayerState->SetXP(SaveData->XP);
-			AuraPlayerState->SetAttributePoints(SaveData->AttributePoints);
-			AuraPlayerState->SetSpellPoints(SaveData->SpellPoints);
-		}
-
-		UAuraAbilitySystemLibrary::InitializeDefaultAttributesFromSaveData(this, GetAbilitySystemComponent(), SaveData);
+		return;
 	}
+
+	if (auto* AuraASC = Cast<UAuraAbilitySystemComponent>(GetAbilitySystemComponent())) {
+		AuraASC->AddCharacterAbilitiesFromSaveData(SaveData);
+	}
+
+	if (auto* AuraPlayerState = GetPlayerState<AAuraPlayerState>()) {
+		AuraPlayerState->SetPlayerLevel(SaveData->PlayerLevel);
+		AuraPlayerState->SetXP(SaveData->XP);
+		AuraPlayerState->SetAttributePoints(SaveData->AttributePoints);
+		AuraPlayerState->SetSpellPoints(SaveData->SpellPoints);
+	}
+
+	UAuraAbilitySystemLibrary::InitializeDefaultAttributesFromSaveData(this, GetAbilitySystemComponent(), SaveData);
 }
 
 void AAuraCharacter::OnRep_Burned()

@@ -29,6 +29,8 @@ public:
 	virtual void SetMoveToLocation_Implementation(FVector& OutDestination) override;
 	// --------- End IHighlightInterface -----------
 
+	void SetLevel(int32 InLevel) { Level = InLevel; }
+
 	virtual void SetCombatTarget_Implementation(AActor* InCombatTarget) override;
 	virtual AActor* GetCombatTarget_Implementation() const override;
 
