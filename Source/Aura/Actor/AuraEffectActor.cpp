@@ -3,6 +3,7 @@
 #include "AuraEffectActor.h"
 
 #include "AbilitySystemComponent.h"
+#include "Kismet/KismetMathLibrary.h"
 
 AAuraEffectActor::AAuraEffectActor()
 {
@@ -13,6 +14,23 @@ AAuraEffectActor::AAuraEffectActor()
 void AAuraEffectActor::BeginPlay()
 {
 	Super::BeginPlay();
+
+	InitialLocation = GetActorLocation();
+	CalculatedLocation = InitialLocation;
+	CalculatedRotation = GetActorRotation();
+}
+
+void AAuraEffectActor::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	RunningTime += DeltaSeconds;
+	const float SinePeriod = UE_DOUBLE_PI * 2.f / SinePeriodConstant;
+	if (RunningTime > SinePeriod) {
+		RunningTime = 0.f;
+	}
+
+	ItemMovement(DeltaSeconds);
 }
 
 void AAuraEffectActor::ApplyEffectToTarget(AActor* TargetActor, TSubclassOf<UGameplayEffect> GameplayEffectClass)
@@ -96,5 +114,31 @@ void AAuraEffectActor::OnEndOverlap(AActor* TargetActor)
 		for (auto& Handle : HandlesToRemove) {
 			ActiveEffectHandles.FindAndRemoveChecked(Handle);
 		}
+	}
+}
+
+void AAuraEffectActor::StartSinusoidalMovement()
+{
+	bSinusoidalMovement = true;
+	InitialLocation = GetActorLocation();
+	CalculatedLocation = InitialLocation;
+
+}
+
+void AAuraEffectActor::StartRotation()
+{
+	bRotates = true;
+	CalculatedRotation = GetActorRotation();
+}
+
+void AAuraEffectActor::ItemMovement(float DeltaSeconds)
+{
+	if (bRotates) {
+		const FRotator DeltaRotation(0.f, DeltaSeconds * RotationRate, 0.f);
+		CalculatedRotation = UKismetMathLibrary::ComposeRotators(CalculatedRotation, DeltaRotation);
+	}
+	if (bSinusoidalMovement) {
+		const float Sine = FMath::Sin(RunningTime * SinePeriodConstant) * SineAmplitude;
+		CalculatedLocation = InitialLocation + FVector(0.f, 0.f, Sine);
 	}
 }
